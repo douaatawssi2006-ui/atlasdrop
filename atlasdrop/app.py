@@ -156,7 +156,7 @@ AtlasDrop décide <b>quoi embarquer, pour quel village</b>, afin d'aider le plus
 <span class="pill">{n_drones} drones × {n_rot} rotations</span><span class="pill">{n_alerts} alerte(s) active(s)</span>
 <span class="pill">Moteur : {method_label}</span></div>""", unsafe_allow_html=True)
 
-tabs = st.tabs(["🗺️ Centre d'opérations", "🚁 Préparer un vol", "📦 Stock & modélisation", "🧠 Sous le capot"])
+tabs = st.tabs(["🗺️ Centre d'opérations", "🚁 Préparer un vol", "📦 Stock", "🧠 Sous le capot"])
 
 # ===========================================================================
 # 1. CENTRE D'OPÉRATIONS
@@ -294,15 +294,20 @@ with tabs[1]:
 # 3. STOCK & MODÉLISATION
 # ===========================================================================
 with tabs[2]:
-    st.subheader("Du terrain au modèle mathématique")
+    st.subheader("Le stock du hub et comment AtlasDrop l'évalue")
     c1, c2 = st.columns([1, 1.1])
     with c1:
-        st.latex(r"\max \sum_i v_i\,x_i \quad\text{s.c.}\quad \sum_i w_i\,x_i \le C_{\text{village}},\quad x_i\in\{0,1\}")
-        st.latex(r"v_i = \text{urgence}_i \times \text{personnes}_i \times \text{besoin}_{\text{village}}(\text{catégorie}_i)")
-        st.latex(r"C_{\text{village}} = C_0 - \lambda \cdot \text{distance}")
-        note("<b>x<sub>i</sub></b> : l'unité i part (1) ou reste au hub (0). Chaque unité de stock devient un objet : "
-             "le sac à dos <i>borné</i> (plusieurs exemplaires) est ramené à un sac à dos 0-1.<br>"
-             "<b>Alertes</b> : elles multiplient le besoin d'une catégorie (eau contaminée → Eau ×2, Hygiène ×1,5…).")
+        st.markdown('<div class="vcard"><b>⚖️ Ce que le drone peut porter</b><br><span>60 kg au départ, '
+                    'moins pour les villages éloignés : la batterie doit tenir l\'aller-retour.</span></div>'
+                    '<div class="vcard"><b>⭐ Ce que vaut un article</b><br><span>Plus il est urgent, plus il aide de '
+                    'personnes et plus le village en a besoin, plus il compte. AtlasDrop le traduit en '
+                    '« points d\'impact ».</span></div>'
+                    '<div class="vcard"><b>🚨 Ce que changent les alertes</b><br><span>Une alerte rend une catégorie '
+                    'plus importante pour un village : avec de l\'eau contaminée, filtres et pastilles passent en '
+                    'priorité.</span></div>'
+                    '<div class="vcard"><b>🎯 Ce que fait AtlasDrop</b><br><span>Il choisit la combinaison d\'articles '
+                    'qui rapporte le plus de points sans dépasser la charge du drone.</span></div>',
+                    unsafe_allow_html=True)
     with c2:
         st.markdown("**Stock au hub — modifiable**")
         df = pd.DataFrame([s.__dict__ for s in STOCK]).rename(columns={
@@ -326,7 +331,7 @@ with tabs[2]:
     fig = go.Figure(go.Bar(x=[s.name for s in ratio], y=[s.urgency * s.people / s.weight for s in ratio],
                            marker_color=[CAT_COLOR[s.category] for s in ratio]))
     fig.update_yaxes(title="impact par kg (sans alerte)")
-    st.plotly_chart(layout(fig, 380, title="Impact par kilo : le critère du glouton"))
+    st.plotly_chart(layout(fig, 380, title="Les articles qui aident le plus par kilo"))
 
 # ===========================================================================
 # 4. SOUS LE CAPOT — le cours appliqué
