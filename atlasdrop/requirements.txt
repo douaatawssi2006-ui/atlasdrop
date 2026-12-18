@@ -1,0 +1,5 @@
+streamlit>=1.35
+plotly>=5.18
+pandas>=2.0
+pulp>=2.7
+highspy>=1.7   # solveur HiGHS (nécessaire si PuLP >= 4)
